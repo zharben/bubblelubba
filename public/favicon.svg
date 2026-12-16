@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <radialGradient id="orb" cx="35%" cy="30%" r="65%">
+      <stop offset="0%" stop-color="#ffd97d"/>
+      <stop offset="55%" stop-color="#d4882a"/>
+      <stop offset="100%" stop-color="#5a310e"/>
+    </radialGradient>
+    <radialGradient id="gem" cx="35%" cy="30%" r="65%">
+      <stop offset="0%" stop-color="#99f6e4"/>
+      <stop offset="50%" stop-color="#0d9488"/>
+      <stop offset="100%" stop-color="#134e4a"/>
+    </radialGradient>
+  </defs>
+  <circle cx="32" cy="32" r="29" fill="url(#orb)" stroke="#f5d08a" stroke-width="3"/>
+  <circle cx="32" cy="32" r="21" fill="url(#gem)" stroke="#fef3c7" stroke-width="2"/>
+  <ellipse cx="25" cy="23" rx="6" ry="3.5" transform="rotate(-30 25 23)" fill="#ffffff" opacity="0.65"/>
+</svg>

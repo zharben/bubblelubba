@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#1a110b" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>BubbleLubba — Steampunk Bubble Shooter</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  </head>
+  <body>
+    <div id="app" class="app-shell">
+      <!-- Compact top bar for portrait tablets & mobile -->
+      <header class="mobile-hud" aria-label="Game status bar">
+        <div class="mobile-hud-group">
+          <span class="hud-chip" id="mobile-stage">Stage 1</span>
+          <span class="hud-chip score-chip" id="mobile-score">0</span>
+          <span class="hud-chip pressure-chip" id="mobile-pressure">Drop: 8</span>
+        </div>
+        <div class="mobile-hud-actions">
+          <button class="brass-icon-btn" id="btn-mobile-stages" title="Stage Select" aria-label="Stage Select">☰</button>
+          <button class="brass-icon-btn" id="btn-mobile-mute" title="Toggle Sound" aria-label="Toggle Sound">🔊</button>
+          <button class="brass-icon-btn" id="btn-mobile-pause" title="Pause" aria-label="Pause">⏸</button>
+        </div>
+      </header>
+
+      <!-- Main responsive 3-column (landscape tablet/desktop) or stacked (portrait) arena -->
+      <main class="game-layout">
+        <!-- Left Instrument Plaque (Landscape Tablet & Desktop) -->
+        <aside class="side-panel left-panel" aria-label="Score and Controls">
+          <div class="plaque brand-plaque">
+            <h1 class="brand-title">BUBBLELUBBA</h1>
+            <p class="brand-sub">Clockwork Alchemist</p>
+          </div>
+
+          <div class="plaque stats-plaque">
+            <div class="stat-row">
+              <span class="stat-label">STAGE</span>
+              <span class="stat-value" id="hud-stage">1 / 12</span>
+            </div>
+            <div class="stage-name-banner" id="hud-stage-name">Apprentice Foundry</div>
+            <p class="stage-subtitle" id="hud-stage-sub">Match 3 colors & sever clusters</p>
+
+            <div class="brass-divider"></div>
+
+            <div class="stat-grid">
+              <div class="stat-box">
+                <span class="stat-label">SCORE</span>
+                <span class="stat-value accent" id="hud-score">0</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">BEST</span>
+                <span class="stat-value" id="hud-best">0</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">SHOTS</span>
+                <span class="stat-value" id="hud-shots">0</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">LEFT</span>
+                <span class="stat-value" id="hud-remaining">0</span>
+              </div>
+            </div>
+
+            <div class="brass-divider"></div>
+
+            <div class="pressure-meter-block">
+              <div class="stat-row">
+                <span class="stat-label">CEILING PRESSURE</span>
+                <span class="stat-value" id="hud-pressure-text">8 shots</span>
+              </div>
+              <div class="pressure-pips" id="hud-pressure-pips"></div>
+            </div>
+          </div>
+
+          <div class="plaque actions-plaque">
+            <div class="difficulty-row" role="group" aria-label="Difficulty">
+              <button class="diff-btn" data-diff="relaxed">Relaxed</button>
+              <button class="diff-btn active" data-diff="standard">Standard</button>
+              <button class="diff-btn" data-diff="master">Clockwork</button>
+            </div>
+            <div class="action-buttons-grid">
+              <button class="brass-btn" id="btn-stages">Stages</button>
+              <button class="brass-btn" id="btn-restart">Restart</button>
+              <button class="brass-btn" id="btn-pause">Pause</button>
+              <button class="brass-btn" id="btn-mute">Sound: On</button>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Center Playfield Well -->
+        <section class="canvas-stage" aria-label="Playfield Arena">
+          <div class="canvas-frame" id="canvas-frame">
+            <canvas id="game-canvas" width="440" height="720"></canvas>
+
+            <!-- Overlays positioned cleanly inside the well -->
+            <div class="overlay" id="overlay-title">
+              <div class="overlay-card">
+                <div class="overlay-crest">⚙</div>
+                <h2>BUBBLELUBBA</h2>
+                <p class="overlay-lead">
+                  Steampunk hex-grid bubble shooter with bank shots, avalanches, star novas, rainbow morphs, iron stone blocks, and counterbalanced fulcrums.
+                </p>
+                <div class="overlay-diff-picker" role="group" aria-label="Select difficulty">
+                  <button class="diff-btn" data-diff="relaxed">Relaxed</button>
+                  <button class="diff-btn active" data-diff="standard">Standard</button>
+                  <button class="diff-btn" data-diff="master">Clockwork</button>
+                </div>
+                <div class="overlay-actions">
+                  <button class="brass-btn primary lg" id="btn-play-start">Launch Foundry</button>
+                  <button class="brass-btn lg" id="btn-open-stages-title">Choose Stage (1–12)</button>
+                </div>
+                <p class="overlay-hint">
+                  Touch &amp; drag to aim (lift to fire) · Mouse click · ←/→ + Space
+                </p>
+              </div>
+            </div>
+
+            <div class="overlay hidden" id="overlay-pause">
+              <div class="overlay-card">
+                <h2>PAUSED</h2>
+                <p class="overlay-lead" id="pause-stage-info">Stage 1 — Apprentice Foundry</p>
+                <div class="overlay-actions">
+                  <button class="brass-btn primary lg" id="btn-resume">Resume</button>
+                  <button class="brass-btn lg" id="btn-restart-pause">Restart Stage</button>
+                  <button class="brass-btn lg" id="btn-stages-pause">Stage Select</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="overlay hidden" id="overlay-win">
+              <div class="overlay-card">
+                <div class="stars-display" id="win-stars">★★★</div>
+                <h2>STAGE CLEARED!</h2>
+                <p class="overlay-lead" id="win-summary">Score: 0</p>
+                <div class="overlay-actions">
+                  <button class="brass-btn primary lg" id="btn-next-stage">Next Stage →</button>
+                  <button class="brass-btn lg" id="btn-replay-win">Replay Stage</button>
+                  <button class="brass-btn lg" id="btn-stages-win">Stage Select</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="overlay hidden" id="overlay-lose">
+              <div class="overlay-card">
+                <div class="overlay-crest danger">⚠</div>
+                <h2>DEAD LINE BREACHED</h2>
+                <p class="overlay-lead" id="lose-summary">Bubbles crossed the hazard line!</p>
+                <div class="overlay-actions">
+                  <button class="brass-btn primary lg" id="btn-retry">Retry Stage</button>
+                  <button class="brass-btn lg" id="btn-stages-lose">Stage Select</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Right Instrument Plaque: Hazards Guide & Tactile Tablet Controls -->
+        <aside class="side-panel right-panel" aria-label="Hazards Guide and Thumb Controls">
+          <div class="plaque guide-plaque">
+            <h2 class="plaque-heading">FIELD MANUAL</h2>
+            <ul class="hazard-list" id="hazard-list">
+              <li class="hazard-item" data-feature="star">
+                <span class="hazard-badge badge-star">★</span>
+                <div>
+                  <strong>Star Bubble</strong>
+                  <p>Pops every bubble matching the color that hits it.</p>
+                </div>
+              </li>
+              <li class="hazard-item" data-feature="rainbow">
+                <span class="hazard-badge badge-rainbow">◈</span>
+                <div>
+                  <strong>Rainbow Bubble</strong>
+                  <p>Transforms into the color of adjacent popped bubbles.</p>
+                </div>
+              </li>
+              <li class="hazard-item" data-feature="stone">
+                <span class="hazard-badge badge-stone">◆</span>
+                <div>
+                  <strong>Stone Bubble</strong>
+                  <p>Indestructible! Sever the bubbles holding it up to drop it.</p>
+                </div>
+              </li>
+              <li class="hazard-item" data-feature="fulcrum">
+                <span class="hazard-badge badge-fulcrum">⚖</span>
+                <div>
+                  <strong>Pulley Fulcrum</strong>
+                  <p>Pivoting beam that tilts toward the heavier side.</p>
+                </div>
+              </li>
+            </ul>
+          </div>
+
+          <div class="plaque tablet-controls-plaque">
+            <h2 class="plaque-heading">LAUNCHER CONTROLS</h2>
+            <div class="thumb-pad">
+              <button class="thumb-btn" id="btn-aim-left" aria-label="Aim Left">◄</button>
+              <button class="thumb-btn fire-btn" id="btn-fire" aria-label="Fire Bubble">FIRE</button>
+              <button class="thumb-btn" id="btn-aim-right" aria-label="Aim Right">►</button>
+            </div>
+            <p class="controls-note">
+              Drag directly on the playfield to aim &amp; release to fire, or use the brass thumb controls above.
+            </p>
+          </div>
+        </aside>
+      </main>
+
+      <!-- Portrait Tablet / Mobile Bottom Thumb Bar -->
+      <footer class="portrait-controls" aria-label="Touch controls">
+        <button class="thumb-btn" id="btn-p-left" aria-label="Aim Left">◄ AIM</button>
+        <button class="thumb-btn fire-btn" id="btn-p-fire" aria-label="Fire Bubble">FIRE</button>
+        <button class="thumb-btn" id="btn-p-right" aria-label="Aim Right">AIM ►</button>
+      </footer>
+
+      <!-- Stage Select Modal -->
+      <div class="modal-backdrop hidden" id="stage-modal" role="dialog" aria-modal="true" aria-label="Select Stage">
+        <div class="modal-card">
+          <div class="modal-header">
+            <h2>SELECT FOUNDRY STAGE</h2>
+            <button class="brass-icon-btn" id="btn-close-stages" aria-label="Close">✕</button>
+          </div>
+          <div class="stage-grid" id="stage-grid"></div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
